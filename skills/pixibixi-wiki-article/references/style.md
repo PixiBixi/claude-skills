@@ -44,7 +44,7 @@ Ce qui échoue :
 
 Un H1 ou une `description` se propose toujours en 3 variantes sous 3 angles, la recommandée en premier, et l'auteur choisit. Jamais une seule, et rien n'est appliqué avant son choix.
 
-Sur un article déjà indexé, le H1 et la `description` partent des requêtes réelles de Search Console, lues sur 28 jours ou plus (un export de 24 h ne dit rien) : les mots de la requête en tête, les axes derrière.
+Sur un article déjà indexé, le H1 et la `description` partent des requêtes réelles de Search Console, lues sur 28 jours ou plus (un export de 24 h ne dit rien) : les mots de la requête en tête, les axes derrière. Le choix des pages à retitrer vient du skill `wiki-seo`.
 
 - ❌ `La commande ss`, quand les requêtes sont « commande ss linux » et « ss linux »
 - ✅ `Commande ss sous Linux : lister ports ouverts et connexions (remplace netstat)`
