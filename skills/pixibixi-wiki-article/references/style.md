@@ -42,6 +42,15 @@ Ce qui échoue :
 - **une redondance** - `at scale` porte déjà l'échelle, donc pas de `… sur une vingtaine de clusters` derrière
 - **un seul angle** quand l'article en couvre trois - `ce que ça coûte vraiment` sous-vend un article qui parle aussi d'archi et de perf
 
+Un H1 ou une `description` se propose toujours en 3 variantes sous 3 angles, la recommandée en premier, et l'auteur choisit. Jamais une seule, et rien n'est appliqué avant son choix.
+
+Sur un article déjà indexé, le H1 et la `description` partent des requêtes réelles de Search Console, lues sur 28 jours ou plus (un export de 24 h ne dit rien) : les mots de la requête en tête, les axes derrière.
+
+- ❌ `La commande ss`, quand les requêtes sont « commande ss linux » et « ss linux »
+- ✅ `Commande ss sous Linux : lister ports ouverts et connexions (remplace netstat)`
+
+Un titre ne rattrape ni une requête de navigation (le nom d'un outil seul, on cherche son site officiel) ni une intention grand public (« monter une image iso » vise un logiciel Windows). Et 2 pages qui sortent sur les mêmes requêtes se fusionnent, avec une redirection de la plus faible vers la plus forte.
+
 ### Les H2
 
 2 formes, pas d'autre :
