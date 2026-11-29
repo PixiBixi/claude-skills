@@ -1,5 +1,9 @@
 [
     {
+        "query": "https://j.hommet.net/ review moi ce site, dis-moi ce qui cloche niveau design et perf",
+        "should_trigger": true
+    },
+    {
         "query": "refais mon site perso, j'en ai marre du thème mkdocs par défaut, je veux un truc qui me ressemble (je fais de la photo argentique et du vélo)",
         "should_trigger": true
     },

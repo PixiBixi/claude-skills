@@ -1,7 +1,7 @@
 ---
 name: scoping-a-website
 description: >-
-  Use before designing or coding a website: build or redesign a site, landing page or portfolio, a design proposal for a URL, static vs SSG vs SPA, or making a site faster on mobile ("refais mon site", "fais-moi des maquettes", "le site rame"). Not for a one-off HTML page to share (artifact-design).
+  Use before designing or coding a website, or to review a live one: build or redesign a site, landing page or portfolio, a design proposal for a URL, static vs SSG vs SPA, making a site faster on mobile, a critique of a URL ("refais mon site", "fais-moi des maquettes", "le site rame", "review ce site"). Not for a one-off HTML page to share (artifact-design).
 ---
 
 # Scoping a website
@@ -12,26 +12,39 @@ Every pixel made before the brief exists is a guess, and each wrong guess costs 
 
 **Design kept, only performance or mobile to fix?** Run Round 0, then follow `references/optimisation.md` instead of Rounds 1 to 4.
 
+**Only an opinion on a live site asked ("review ce site", "t'en penses quoi")?** Run Round 0, then follow `references/review.md`: no question rounds, no brief.
+
+## Surface mode
+
+Name the mode of each page template before judging or designing it. It comes from what the visitor does on that page, not from the kind of site: a tool's landing page is Persuade, its documentation is Read.
+
+| Mode | The visitor | So the page |
+|---|---|---|
+| Persuade | decides and acts (landing page, pricing, freelance home) | earns attention, then one clear action |
+| Operate | completes a task (app UI, dashboard, form, town-hall services) | puts the task first; scanability and known patterns outrank expression |
+| Read | understands something (blog, docs, wiki, article) | shows content from the first screen, with a comfortable measure and wayfinding |
+| Experience | is inside the work itself (portfolio, gallery, showcase) | lets the work lead; the interface recedes |
+
 ## Round 0: read before asking
 
-Silently gather what the repo, the context and any URL the user gave already answer (fetch the page, screenshot it with `${CLAUDE_SKILL_DIR}/scripts/screenshot.sh` when a browser is available, note its content, palette, fonts and stack): existing site and its stack, build step, hosting and deploy, CSP and external-dependency policy, analytics, i18n, past design feedback in memory or project docs. Never ask a question the repo answers; state the answer in the brief instead.
+Silently gather what the repo, the context and any URL the user gave already answer (fetch the page, screenshot it with `${CLAUDE_SKILL_DIR}/scripts/screenshot.sh` when a browser is available, note its content, palette, fonts and stack; add the `full` argument to see below the first screen): existing site and its stack, build step, hosting and deploy, CSP and external-dependency policy, analytics, i18n, past design feedback in memory or project docs. Never ask a question the repo answers; state the answer in the brief instead.
 
 For an existing live site, run `${CLAUDE_SKILL_DIR}/scripts/sitemap-inventory.py <url>`: it reads `/robots.txt` and the sitemaps (or the home page links without one) and groups the URLs into page templates with their counts and one sample URL each. This inventory answers "number of pages" in Round 1. Open the samples and note the defects they reveal (CMS sample pages, stubs, wrong headings, outdated content) under open questions in the brief.
 
 ## Rounds 1 to 4: the questions
 
-Ask with the multiple-choice question tool, at most 4 questions per call, one round per call, in the user's language. Every option is concrete (a style named with an example, a number, a real site), with a recommended default marked first. Skip a question only when Round 0 or the user already answered it.
+Ask with the multiple-choice question tool, at most 4 questions per call, one round per call, in the user's language. Every option is concrete (a number, a real site, a level on a scale), with a recommended default marked first. An option never names a palette, a font or a look Claude came up with: a direction named in a question is the one the answer confirms, and the directions are the job of the exploration. Skip a question only when Round 0 or the user already answered it.
 
 | Round | Ask about | Why it changes the output |
 |---|---|---|
-| 1. Purpose | Main goal and the one action expected from a visitor; audience and their device (recruiters on desktop, clients on phone); who updates content and how often; number of pages | Architecture, CTA hierarchy, CMS or not |
+| 1. Purpose | Main goal and the one action expected from a visitor; audience and their device (recruiters on desktop, clients on phone); who updates content and how often; number of pages; the surface mode of each template when Round 0 leaves it open | Architecture, CTA hierarchy, CMS or not |
 | 2. Identity | What makes this person or brand unlike others: hobbies, quirks, side projects, things they collect or photograph (offer examples, invite "other"); tone (serious, warm, playful, absurd); languages; where the facts live (CV, GitHub, existing page) | The difference between a template and a site that could only be theirs |
-| 3. Taste | Colour appetite (vivid, muted, dark, light, keep current palette); motion level (none, subtle, rich, playful and interactive); scroll model (classic, page by page, pinned story, horizontal); layout width (full-bleed edge to edge, centred column about 2/3 wide with a max width, or full-bleed backgrounds with centred content); sites they love and hate (ask for URLs); hard no's (sound, dark pages, gradients, emoji, specific fonts) | Kills the rounds spent discovering dislikes one at a time |
+| 3. Taste | Colour appetite (vivid, muted, dark, light, keep current palette); motion level (none, subtle, rich, playful and interactive); scroll model (classic, page by page, pinned story, horizontal); layout width (full-bleed edge to edge, centred column about 2/3 wide with a max width, or full-bleed backgrounds with centred content); sites they love and hate (ask for URLs); hard no's (sound, dark pages, gradients, emoji, specific fonts); what must not move (logo, a section, the URLs, the copy); what would make a clean result still feel wrong | Kills the rounds spent discovering dislikes one at a time |
 | 4. Constraints | Hosting and CSP (are CDNs allowed in prod), performance budget (default: Core Web Vitals "good" on mobile, LCP 2.5 s, INP 200 ms, CLS 0.1; JS weight), SEO weight, accessibility target, build-step tolerance, browser support; responsive is never optional, so ask only what the mobile version may drop or simplify (heavy motion, physics, horizontal scroll) | Library choice, self-hosting, SPA or not |
 
-Rounds stay separate because each one's answers shape the next one's options: the identity hooks of Round 2 decide which palettes and motion levels are worth offering in Round 3.
+Rounds stay separate because each one's answers shape the next one's options: the identity hooks of Round 2 decide which colour appetites and motion levels are worth offering in Round 3.
 
-Round 3 takes two calls: first colour, motion, scroll model, layout width; then sites they love and hate (asking for URLs) and hard no's, each its own question. Both need free-text answers, and as a footnote to a multiple-choice question they get skipped, which is how dislikes end up discovered one mockup at a time.
+Round 3 takes two calls: first colour, motion, scroll model, layout width; then sites they love and hate (asking for URLs), hard no's, what must not move and what would feel wrong, each its own question. These need free-text answers, and as a footnote to a multiple-choice question they get skipped, which is how dislikes end up discovered one mockup at a time.
 
 If the user says "surprends-moi", "carte blanche" or is in a hurry, ask a single call with the four answers whose absence costs the most rework, then proceed: identity hooks, tone, colour appetite plus motion level, hard no's.
 
@@ -55,6 +68,9 @@ Write it to a file in the repo or scratchpad and get an explicit OK before any d
 ```markdown
 # Brief: <site>
 Goal and primary action:
+Surface mode per template (Persuade, Operate, Read, Experience):
+Thesis (the one idea this site owns, and the default arrangement of its category it refuses):
+First viewport (what is where, at what scale, where the primary action sits; at 375 and 1440px):
 Audience and devices:
 Identity hooks (verified facts + personal hooks to weave in):
 Tone:
@@ -64,11 +80,14 @@ Page inventory (template, count, sample URL; templates to redesign):
 URL plan (kept as is, or old to new 301 redirects):
 Loved / hated references:
 Hard no's:
+Must not move / would feel wrong:
 Architecture verdict and why:
 Constraints (hosting, CSP, perf budget, a11y, SEO, i18n):
 Exploration plan (medium, number of directions):
 Open questions / placeholders:
 ```
+
+Thesis and First viewport are written as facts a builder could draw from. If either reads like a mood ("modern, warm, trustworthy"), the direction is not decided: go back to the Round 2 hooks.
 
 ## Exploring
 
@@ -83,7 +102,7 @@ Open questions / placeholders:
 - **Mockup controls stay out of the design:** the direction switch and the theme toggle used for review live in a small floating dock, so the header being judged is the real one.
 - **Real organisation:** the mockups stay local files, never published. A page carrying a real organisation's name, logo and content at a public URL passes for their site.
 - **Production path:** if prod CSP forbids CDNs, plan self-hosting the libraries from the first prototype.
-- **Light and dark, always, with a visible toggle:** every prototype ships both themes and a toggle button (in the review dock, see above), the choice kept in `localStorage` and applied by an inline script in `<head>` (no flash). Default to the theme the brief chose, never to `prefers-color-scheme` alone: a dark OS silently turned a "light" brief dark and the user judged the wrong version.
+- **Light and dark, always, with a visible toggle:** every prototype ships both themes and a toggle button (in the review dock, see above), the choice kept in `localStorage` and applied by an inline script in `<head>` (no flash); the key is `theme` with the values `light` and `dark`, which is what `screenshot.sh` seeds. Default to the theme the brief chose, never to `prefers-color-scheme` alone: a dark OS silently turned a "light" brief dark and the user judged the wrong version.
 
 ## Before showing anything
 
