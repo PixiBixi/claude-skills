@@ -18,6 +18,12 @@
             "prompt": "le site de mon cabinet rame sur mobile, Lighthouse me met 38 en perf, je veux garder le design, vois si on peut optimiser",
             "expected_output": "Skips the taste rounds, measures payloads and LCP first, asks one call for target, budget and build-step tolerance, and writes a plan ordered with before and after measurements on the deployed site.",
             "files": []
+        },
+        {
+            "id": 4,
+            "prompt": "https://j.hommet.net/ review moi ce site",
+            "expected_output": "Asks no question round and writes no brief: runs the sitemap inventory and the captures (first screen and full page), names the surface mode (Read), and returns a ranked list of fixes each tied to a width, theme or selector, then what is done well, the inventory, what was not verified and the capture path. Judges the first screen against the mode (articles visible without scrolling on a blog), checks mobile navigation, and keeps unconfirmed suspicions out of the fix list.",
+            "files": []
         }
     ]
 }

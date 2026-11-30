@@ -70,7 +70,7 @@ From inside a session: `/plugin install wiki --marketplace PixiBixi/claude-skill
 | `pixibixi-wiki-article` | Write an article for wiki.jdelgado.fr | "écris un article wiki" |
 | `wiki-fact-check` | Fact-check a wiki article before commit | "fact-check", "relis avant commit" |
 | `wiki-seo` | Read a Search Console export of the wiki, pick pages to retitle or merge | "comment améliorer mon SEO ?" |
-| `scoping-a-website` | Scope a website before design or code | "refais mon site" |
+| `scoping-a-website` | Scope a website before design or code, or review a live one | "refais mon site", "review ce site" |
 | `auditing-mobile-layout` | Play a web app or game through on six emulated phones and measure the layout | `/auditing-mobile-layout` only |
 | `rss-digest` | Catch up on a FreshRSS backlog as a digest | "fais-moi le digest RSS" |
 
