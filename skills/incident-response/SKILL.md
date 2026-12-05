@@ -17,7 +17,10 @@ Not for: local bugs with no production impact (use `systematic-debugging`), or p
 1. **First response**: state the symptom, the impact (who and what is affected, severity), and any recent change that could be the trigger.
 2. **Investigate**: one hypothesis at a time, backed by evidence. For deep diagnosis, use the `systematic-debugging` skill.
 3. **Remediate**: propose options and wait for approval. Mitigation beats root cause at this stage: stop the bleeding, fix properly after.
-4. **Evaluate**: once stable, write a short postmortem whose last section is prevention items.
+   - Before a mitigation that destroys state (restart, pod delete, rollback, drain), save the evidence first: previous container logs, `describe`, events, a metrics link over the incident window.
+   - A deploy or merge inside the incident window: propose the revert by default over a forward fix, unless it migrated data.
+   - A mitigation that touches more than one cluster or is not trivially reversible: one fresh-context subagent gets the command and the impact statement, not your hypothesis, and answers "what does this break and how do we undo it". One round only; skip it for a single pod or a flag flip.
+4. **Evaluate**: declare "stable" only when the symptom metric has been back at its pre-incident level for 15 minutes and every action in the timeline is timestamped, never from a green dashboard alone. Then write a short postmortem whose last section is prevention items.
 
 ## Response Style
 
