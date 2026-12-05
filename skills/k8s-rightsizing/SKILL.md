@@ -99,6 +99,7 @@ python3 scripts/node_impact.py --nodes "$S/nodes.json" --pods "$S/pods.json" \
 - **Structural changes first.** Simulate the spread and replicas changes alone, then add the requests cuts on top: under a hard one-node-per-replica floor every requests cut shows 0, which hides what it saves once the floor is gone.
 - **A change with 0 in "Nodes saved by this change alone" gets no MR.** Report it in the table as no gain and stop there, unless the user asks for it anyway.
 - **Scale-down is progressive.** Soft spread and lower requests do not move running pods: the autoscaler drains underused nodes over hours.
+- **Challenge a prod memory cut before the MR.** Hand one fresh-context subagent the `changes.json` table, the metric definition and the window, not your conclusion, and ask "which of these OOMs, and which load is missing from the window". Sort its points into actionable, trade-off or noise.
 
 ## 5. Output
 
