@@ -53,7 +53,7 @@ confluence --version   # verify install
 | `CONFLUENCE_PROFILE` | Named profile to use (optional) | `staging` |
 | `CONFLUENCE_READ_ONLY` | Block all write operations when `true` | `true` |
 | `CONFLUENCE_FORCE_CLOUD` | Force Cloud link format for custom domains | `true` |
-| `CONFLUENCE_LINK_STYLE` | Override link rendering: `smart`, `plain`, or legacy `wiki` | `plain` |
+| `CONFLUENCE_LINK_STYLE` | Override link rendering: `smart`, `plain`, `auto` (smart for own-site links, plain for others), or legacy `wiki` | `plain` |
 | `CONFLUENCE_PLANTUML_FORMAT` | PlantUML macro format: `plantuml` (default) or `plantumlcloud` | `plantumlcloud` |
 
 **Global `--profile` flag (use a named profile for any command):**
@@ -78,6 +78,8 @@ confluence init \
   --email "user@company.com" \
   --token "ATATT3x..."
 ```
+
+A token passed with `--token` ends up in shell history and is visible in the process list. Prefer the `CONFLUENCE_*` environment variables (no `init` needed) in CI, or `--keychain` on macOS.
 
 **Cloud vs Server/DC:**
 - Atlassian Cloud (`*.atlassian.net`): use `--api-path "/wiki/rest/api"`, auth type `basic` with email + API token
@@ -193,17 +195,19 @@ confluence --profile staging init --domain "staging.example.com" --auth-type bea
 Read page content. Outputs to stdout.
 
 ```sh
-confluence read <pageId> [--format html|text|storage|markdown]
+confluence read <pageId> [--format html|text|storage|markdown] [--front-matter <keys>]
 ```
 
 | Option | Default | Description |
 |---|---|---|
 | `--format` | `text` | Output format: `html`, `text`, `storage`, or `markdown` |
+| `--front-matter` | — | Comma-separated content property keys to prepend as YAML front matter (`--format markdown` only). Missing keys are omitted. |
 
 ```sh
 confluence read 123456789
 confluence read 123456789 --format storage
 confluence read 123456789 --format markdown
+confluence read 123456789 --format markdown --front-matter content-appearance-published
 ```
 
 Markdown output resolves accessible Confluence page links, including links to pages in the same space, to absolute URLs while preserving custom link text and inline formatting.
@@ -321,6 +325,7 @@ confluence create <title> <spaceKey> [--content <string>] [--file <path>] [--for
 | `--file` | — | Path to content file |
 | `--format` | `storage` | Content format |
 | `--type` | `page` | Content type — `page` (default) or `folder`. Folders have no body. |
+| `--front-matter` | off | Strip YAML front matter from the body and apply its `properties` map as content properties after saving (`--format markdown` only). See [Front matter properties](#front-matter-properties). |
 
 Either `--content` or `--file` is required for pages. Folders take no content — passing `--content` or `--file` with `--type folder` is rejected.
 
@@ -366,14 +371,33 @@ confluence update <pageId> [--title <title>] [--content <string>] [--file <path>
 | `--content` | — | Inline content string |
 | `--file` | — | Path to content file |
 | `--format` | `storage` | Content format |
+| `--front-matter` | off | Strip YAML front matter from the body and apply its `properties` map as content properties after saving (`--format markdown` only). |
 
 ```sh
 confluence update 123456789 --title "New Title"
 confluence update 123456789 --file ./updated.md --format markdown
+confluence update 123456789 --file ./page.md --format markdown --front-matter
 confluence update 123456789 --title "New Title" --file ./updated.xml --format storage
 ```
 
 Title-only updates reuse the target's existing storage body. Folders and other bodyless content cannot be updated this way and return `Page <id> has no readable body (it may be a folder or an unsupported content type).`.
+
+#### Front matter properties
+
+With `--front-matter`, `create`, `create-child`, and `update` read content properties from YAML front matter:
+
+```markdown
+---
+properties:
+  content-appearance-published: full-width
+---
+```
+
+- Without the flag, a leading `---` is treated as Markdown (a thematic break).
+- Only `properties` is used; other top-level keys are ignored (with a warning if `properties` is missing). Unlisted properties are left untouched; matching values are not rewritten. Not allowed with `--type folder`.
+- On Cloud, set `content-appearance-draft` alongside `content-appearance-published` so page width survives the next browser edit.
+- Invalid front matter fails before anything is uploaded.
+- The body is saved first. If a property then fails, the command exits 1 and names the failed keys; with `--json`, stdout has `properties: { applied, unchanged, failed }` and stderr has a `PARTIAL_FAILURE` error. Re-running `update` is safe; after a `create`/`create-child` partial failure, run the `update ... --front-matter` command the error suggests instead of re-running `create`.
 
 ---
 
@@ -502,7 +526,7 @@ confluence attachment-upload <pageId> --file <path> [--file <path> ...] [--comme
 |---|---|
 | `--file` | File to upload (required, repeatable) |
 | `--comment` | Comment for the attachment(s) |
-| `--replace` | Replace an existing attachment with the same filename |
+| `--replace` | Replace an existing attachment with the same filename (uploads a new attachment if none exists). Without it, an existing filename is rejected with HTTP 400 |
 | `--minor-edit` | Mark the upload as a minor edit |
 
 ```sh
@@ -568,7 +592,7 @@ confluence comment <pageId> [--content <string>] [--file <path>] [--format stora
 | `--content` | — | Inline content string |
 | `--file` | — | Path to content file |
 | `--format` | `storage` | Content format |
-| `--parent` | — | Reply to a comment by ID |
+| `--parent` | — | Reply to a comment by ID. On Cloud this uses the v2 API: works for inline and footer threads, `--location` and `--inline-*` are ignored |
 | `--location` | `footer` | `footer` or `inline` |
 | `--inline-selection` | — | Highlighted selection text (inline only) |
 | `--inline-original-selection` | — | Original selection text (inline only) |
@@ -583,6 +607,21 @@ confluence comment 123456789 --content "See note" --parent 456 --location footer
 ```
 
 > **Note on inline comments**: Creating a brand-new inline comment requires editor highlight metadata (`matchIndex`, `lastFetchTime`, `serializedHighlights`) that is only available in the Confluence editor. This metadata is not accessible via the REST API, so inline comment creation will typically fail with a 400 error. Use `--location footer` or reply to an existing inline comment with `--parent <commentId>` instead.
+
+---
+
+### `comment-resolve <commentId>`
+
+Resolve an inline comment thread, or reopen it with `--reopen` (Confluence Cloud only). Replying to a thread does not change its state. Requesting the state the thread already has is a no-op, and a dangling thread cannot be updated.
+
+```sh
+confluence comment-resolve <commentId> [--reopen] [--json]
+```
+
+```sh
+confluence comment-resolve 456789
+confluence comment-resolve 456789 --reopen
+```
 
 ---
 
