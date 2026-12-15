@@ -39,7 +39,7 @@ A SKILL.md with a `source:` frontmatter field mirrors an upstream file (`conflue
 
 ## Body
 
-- English, except `pixibixi-wiki-article` whose body is the wiki's own French style rules.
+- English.
 - Give each rigid rule its reason, and prefer a required output shape over a list of prohibitions. A bare rule gets read as a word list instead of a criterion.
 - Mechanical checks go in a script, the prose keeps only the judgment calls.
 - A skill must not contain the faults it bans, and must not state a gotcha nobody verified. Fix skills from real use: when work contradicts a skill, update the skill in the same session.
