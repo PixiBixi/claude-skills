@@ -41,6 +41,7 @@ command rg -n -m 20 -i 'error|fatal|denied|forbidden|not found|timed out|no spac
 | Pattern in the log | Usually means |
 |---|---|
 | `failure_reason` is `runner_system_failure`, `stuck_or_timeout_failure`, `scheduler_failure` | Runner side, not the change. Say so; a retry is the user's call |
+| `Backend initialization required` or a cloud auth error, and the job downloads an auth job's artifact (`Downloading artifacts for <job> (<id>)`) created hours ago | The credential in that artifact expired. A retry reuses it: create a new pipeline instead (`POST merge_requests/<iid>/pipelines`). Check that job's `created_at` before ever suggesting a retry |
 | `Error acquiring the state lock` | Another apply or plan holds the lock: give the lock ID and who, never `force-unlock` |
 | `403` / `Permission denied` / `iam.serviceAccounts.getAccessToken` | Workload identity or service account grant missing for that project |
 | `Error: Unsupported argument` / `Missing required argument` after a module bump | The module's major version changed its inputs: diff the module tags |
