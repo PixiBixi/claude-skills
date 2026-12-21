@@ -21,7 +21,7 @@ One folder per platform component (Thanos, Loki, ArgoCD...), holding the same fi
 | Name | Type | Notes |
 |------|------|-------|
 | `ds` | datasource | Primary store. A second one is `ds<Purpose>` (`dsTooling`), never a new spelling |
-| `cluster` | query | `query_result(group by (k8s_cluster_name) (kube_node_info))`, see § Template variables in SKILL.md |
+| `cluster` | query | `query_result(group by (k8s_cluster_name) (kube_node_info))`, see § Template variables in panels.md |
 | `namespace` | query | Label it after what a namespace means for the component (`Stack`, `Tenant`) but keep the name |
 | `interval` | interval | Rate window, only where rates are drawn |
 

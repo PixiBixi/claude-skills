@@ -3,7 +3,7 @@
 Read before dropping a metric or a recording rule, deleting a datasource, or renaming a template variable. Set `SKILL=${CLAUDE_SKILL_DIR}` first.
 
 ## Is anything still reading this metric?
-Before dropping a metric at scrape time, or before deleting a recording rule, prove nothing reads it. `scripts/grafana_metric_usage.py` sweeps every dashboard and every Grafana-managed alert rule, reading all three query paths listed in SKILL.md § Before you save plus template variables and collapsed rows:
+Before dropping a metric at scrape time, or before deleting a recording rule, prove nothing reads it. `scripts/grafana_metric_usage.py` sweeps every dashboard and every Grafana-managed alert rule, reading all three query paths listed in `reading-dashboard-json.md` plus template variables and collapsed rows:
 
 ```bash
 python3 $SKILL/scripts/grafana_metric_usage.py -m kube_pod_tolerations -v     # -v lists each reference
