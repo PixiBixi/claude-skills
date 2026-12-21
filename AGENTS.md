@@ -22,7 +22,7 @@ A SKILL.md with a `source:` frontmatter field mirrors an upstream file (`conflue
 
 ## Frontmatter and description
 
-- Authored skills carry only `name` and `description`.
+- Authored skills carry `name` and `description`. Add another key only when the skill needs what it does: `disable-model-invocation` (run by hand only), `argument-hint`, or `context: fork` with `model` and `background` (run in a cheaper subagent).
 - The description is the only thing that decides whether the skill loads. Shape: `Use when <situation>`, then the phrases actually typed (`Triggers - "fais la MR", "ouvre la MR"`), an optional `Covers ...` scope sentence, then `Not for <near miss> (<sibling skill>)`.
 - Keep trigger phrases in the language they are typed in, French or mixed, even though the body is English. Translating them breaks discovery.
 - No workflow steps in the description: a description that summarises the process gets followed instead of the body.

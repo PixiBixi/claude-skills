@@ -81,8 +81,8 @@ S=<scratchpad>
 kubectl --context <ctx> get nodes -o json > "$S/nodes.json"
 kubectl --context <ctx> get pods -A -o json > "$S/pods.json"
 SHAPES=c4d-highmem-2,c4d-highmem-8,c4d-standard-8   # candidates: same arch as the group, allowed by its compute class
-python3 scripts/fetch_prices.py "$S/nodes.json" --shapes "$SHAPES" > "$S/prices.json"   # GKE only, see its docstring for the format
-python3 scripts/node_impact.py --nodes "$S/nodes.json" --pods "$S/pods.json" \
+python3 "${CLAUDE_SKILL_DIR}/scripts/fetch_prices.py" "$S/nodes.json" --shapes "$SHAPES" > "$S/prices.json"   # GKE only, see its docstring for the format
+python3 "${CLAUDE_SKILL_DIR}/scripts/node_impact.py" --nodes "$S/nodes.json" --pods "$S/pods.json" \
   --changes "$S/changes.json" --prices "$S/prices.json" --fill 0.75 --max-share 0.25 --zones auto --shapes "$SHAPES"
 ```
 
