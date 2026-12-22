@@ -1,12 +1,12 @@
 ---
 name: claude-usage-audit
 description: >-
-  Use when asked to analyse Claude Code token usage or spend over a period, or to re-measure after a cost change: "analyse mon usage token", "combien j'ai consommé", "pourquoi je tape la limite". Not for API pricing or model choice (claude-api).
+  Use when asked to analyse Claude Code token usage or spend over a period, to re-measure after a cost change, or to find why Claude Code got slow: "analyse mon usage token", "combien j'ai consommé", "pourquoi je tape la limite", "c'est lent depuis 3 jours", "ça rame". Not for API pricing or model choice (claude-api).
 ---
 
 # Claude usage audit
 
-Four local scripts over `~/.claude/projects/**/*.jsonl` (main sessions and `subagents/`). Each API call is deduplicated on `(message.id, requestId)`; cost is the public API price per model, so on a subscription it reads as "API-equivalent", a proxy for plan quota.
+Five local scripts over `~/.claude/projects/**/*.jsonl` (main sessions and `subagents/`). Each API call is deduplicated on `(message.id, requestId)`; cost is the public API price per model, so on a subscription it reads as "API-equivalent", a proxy for plan quota.
 
 ## Run
 
@@ -17,13 +17,26 @@ python3 -I "$SKILL_DIR/usage.py" "$OUT/usage.json"            # totals, daily, m
 python3 -I "$SKILL_DIR/context_sources.py" "$OUT/usage2.json" # Bash command families by output size, full vs partial Read, sdk entrypoints, idle gaps
 python3 -I "$SKILL_DIR/cost_split.py"                         # cost by token type, cache-read tax above 200k / 300k context
 python3 -I "$SKILL_DIR/history.py" "$OUT/hist.json"            # weekly prompts, cost per prompt, slash commands, sessions, hour x weekday (default 90 days)
+python3 -I "$SKILL_DIR/latency.py"                            # seconds per trivial Bash command and per model reply, by day, version, model (default 10 days)
 ```
 
-Window: `AUDIT_DAYS=90` in the environment (default 30, 90 for `history.py`). Transcripts only go back `cleanupPeriodDays` (set to 120 in settings; Claude Code defaults to 30), while `~/.claude/history.jsonl` keeps every prompt: beyond the retention, only prompt-level metrics are real. Mark weeks whose transcripts were partly deleted as partial, never as low-cost.
+Window: `AUDIT_DAYS=90` in the environment (default 30, 90 for `history.py`, 10 for `latency.py`). Transcripts only go back `cleanupPeriodDays` (set to 120 in settings; Claude Code defaults to 30), while `~/.claude/history.jsonl` keeps every prompt: beyond the retention, only prompt-level metrics are real. Mark weeks whose transcripts were partly deleted as partial, never as low-cost.
 
 ## Before quoting dollars
 
 Prices live in one table, `PRICES` in `scripts/prices.py`. Check it against the `claude-api` skill first. A script that met a model missing from it prints a warning and exits 2: its totals undercount, so add the model and rerun before quoting a figure.
+
+## When it got slow
+
+Run `latency.py` first, find the day a number jumps, then list what changed that day (`git log` on the settings, hooks and skills, Claude Code version, model).
+
+| What jumps | Where to look |
+|---|---|
+| `trivial` Bash (normally under 0.5 s) | Permission check or hooks: a PreToolUse hook that rewrites the command, a missing allow rule. Time each hook alone before blaming it |
+| Model reply, with `out p50` up too | The model writes more: compare models or effort |
+| Neither | A skill or subagent holding the session (`background: false`), a long wait in the foreground |
+
+Times include any wait for a permission prompt, and today's row mixes before and after a fix: compare full days.
 
 ## What to look at, in order
 

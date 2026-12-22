@@ -52,7 +52,7 @@ From inside a session: `/plugin install wiki --marketplace PixiBixi/claude-skill
 | Skill | Use | Triggered by |
 |-------|-----|--------------|
 | `k8s-rightsizing` | Size Kubernetes requests and limits from real usage | "on peut réduire cette RAM ?" |
-| `claude-usage-audit` | Analyse Claude Code token usage from local transcripts | "analyse mon usage token" |
+| `claude-usage-audit` | Analyse Claude Code token usage and slowness from local transcripts | "analyse mon usage token", "ça rame" |
 | `handoff` | Write a session handoff before a break, resume it in a fresh session | `/handoff` only |
 
 ### Tickets and docs
