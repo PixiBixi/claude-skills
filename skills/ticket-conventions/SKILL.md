@@ -10,7 +10,7 @@ Command syntax lives in `jira-cli`. This file is the layer above it: what a writ
 
 ## The approval gate
 
-**Never create or comment before an explicit yes in the current turn.** Show the target and the full body together in one message, then stop:
+**Never create or comment before an explicit yes in the current turn** (ticket creation on an explicit request is the one exception, below). Show the target and the full body together in one message, then stop:
 
 ```text
 Ticket:  PE-1234  (https://<instance>/browse/PE-1234)
@@ -18,13 +18,13 @@ Comment:
 <the exact text, in full>
 ```
 
-The user is confirming the wording **and the target**, not the intent, so the gate applies even when they asked for the ticket in the first place. Showing the id next to the body is what catches a comment aimed at the wrong ticket, which is visible to the whole team the moment it lands.
+The user is confirming the wording **and the target**, not the intent, so the gate applies to every comment and to any write they did not ask for. Showing the id next to the body is what catches a comment aimed at the wrong ticket, which is visible to the whole team the moment it lands.
 
 Show the full body, never a three-line excerpt: an excerpt hides exactly the mistakes the gate exists to catch. If the user edits the wording, show the revised draft and wait again. One approval covers the writes shown in full in the message it answers: a bare "go" after several drafts posts each of them, then name where each one landed. Anything not shown needs its own yes.
 
 A change the user asks for on text already approved (a bold title, a reworded line, a typo) is applied directly, then shown: the request is the approval. The gate covers new content and new targets, not re-confirming the user's own instruction.
 
-When the user says go, create the ticket yourself. Never ask whether a small change deserves a ticket.
+An explicit request or "go" to create a ticket is the approval: create it directly, without showing the body first, then give the link. This covers creation only, not comments. Never ask whether a small change deserves a ticket.
 
 After posting, output the direct link so it can be verified: `<baseUrl>/browse/<TICKET-ID>?focusedCommentId=<commentId>`.
 
