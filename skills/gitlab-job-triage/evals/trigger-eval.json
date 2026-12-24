@@ -1,0 +1,19 @@
+[
+    {
+        "query": "jpp mais c'est stuck https://gitlab.example.com/group/project/-/jobs/123456789",
+        "should_trigger": true
+    },
+    {
+        "query": "This job is stuck because no runner can pick it up",
+        "should_trigger": true
+    },
+    {
+        "query": "pourquoi ça a fail ? https://gitlab.example.com/group/project/-/jobs/123456789",
+        "should_trigger": true
+    },
+    {
+        "query": "mon pod est stuck en Pending sur le cluster de dev",
+        "should_trigger": false
+    },
+    { "query": "j'ai mergé, check le rollout", "should_trigger": false }
+]

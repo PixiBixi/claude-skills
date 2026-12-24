@@ -1,7 +1,7 @@
 ---
 name: gitlab-job-triage
 description: >-
-  Use when the user pastes a GitLab job or pipeline URL (.../-/jobs/{id}, .../-/pipelines/{id}), alone or with "pourquoi ça a fail ?", "le job est rouge", "lis le plan il est chelou", "check moi le plan" (Terraform/Terragrunt plan). Not for a rollout after a merge (post-merge-verify).
+  Use when the user pastes a GitLab job or pipeline URL (.../-/jobs/{id}, .../-/pipelines/{id}), alone or with "pourquoi ça a fail ?", "le job est rouge", "c'est stuck", "no runner can pick it up", "lis le plan il est chelou", "check moi le plan" (Terraform/Terragrunt plan). Not for a rollout after a merge (post-merge-verify).
 context: fork
 model: sonnet
 background: false
@@ -31,6 +31,18 @@ glab api "projects/$P/jobs/$JOB/trace" > "$S/job.log"
 ```
 
 Pipeline URL: `glab api "projects/$P/pipelines/<id>/jobs?per_page=100&include_retried=false"`, then triage each `failed` job, earliest stage first (a later failure is often the consequence).
+
+### Job `pending` or stuck: compare tags, there is no log
+
+`status` is `pending` or `failure_reason` is `stuck_or_timeout_failure`: nothing ran, so skip step 2 and look for a runner carrying every tag of the job.
+
+```bash
+TAGS=$(jq -r '.tag_list | join(",")' "$S/job.json")
+glab api "projects/$P/runners?status=online&tag_list=$TAGS&per_page=100" | jq -r 'length, .[].description'
+```
+
+- `0`: no online runner has these tags. Answer with the tags and the file that sets them (the job's `tags:`, or the `include:` template at its `ref`), and what to use instead: the tags of a sibling job that does run. A retry changes nothing.
+- `1` or more: a runner matches, so it is at capacity, paused, or refuses unprotected refs.
 
 ## 2. Find the first real error
 
