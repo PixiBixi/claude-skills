@@ -34,6 +34,10 @@ git checkout -b fix/store-memory-cap "origin/$TARGET"
 - README updated in the same change when a flag, feature or behavior changed.
 - Every commit signed: `git log --format="%h %G? %s" "origin/$TARGET..HEAD"` shows `G` on each line. Repair unsigned ones with `git rebase --exec "git commit --amend --no-edit -S --quiet" "origin/$TARGET"`, never `reset --hard`.
 
+## Before the first push
+
+When the project instructions define a pre-publish review, run it on the committed diff now, fix what it finds, then push.
+
 ## 3. Push
 
 ```bash
