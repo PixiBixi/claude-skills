@@ -8,7 +8,7 @@ description: >-
 
 ## Overview
 
-Inline review comments on a GitLab MR live in **discussions** (threads anchored to a file+line). The whole loop (fetch with position → fix → reply → resolve) runs through `glab api`. This skill is the proven command sequence; the gotcha is that the obvious command (`glab mr view --comments`) gives you the comment text but **not the file/line position**, so you can't tell what each comment refers to.
+Inline review comments on a GitLab MR live in **discussions** (threads anchored to a file+line). The whole loop (fetch with position → fix → reply → resolve → re-request the review) runs through `glab api`. This skill is the proven command sequence; the gotcha is that the obvious command (`glab mr view --comments`) gives you the comment text but **not the file/line position**, so you can't tell what each comment refers to.
 
 **REQUIRED BACKGROUND:** Use `superpowers:receiving-code-review` for the judgment part: evaluate each comment with technical rigor and verify it's correct *before* applying. This skill only covers the GitLab mechanics.
 
@@ -66,6 +66,29 @@ glab api -X PUT  "$API/discussions/$DISC?resolved=true"
 
 Never wrap `glab` in a shell function: permission allow rules only match the literal command, so write both calls in full for each thread.
 
+## 4. Check, then ask for a new review
+
+A push does not make a reviewer look again, and a review bot does not run again on its own: without this step the MR sits there with every thread closed and nobody working on it.
+
+First list what is still open. Run step 1 again, it must print only the threads left open on purpose. General threads (no `position`) are the ones forgotten most often.
+
+Then re-request each reviewer whose approval is missing, once per round of fixes, after the push:
+
+```bash
+glab api -X POST "$API/notes" -f "body=/request_review @<reviewer>"
+glab api "$API/reviewers" | jq -c '.[] | {user: .user.username, state}'   # expected: unreviewed
+```
+
+`glab mr update --reviewer +<reviewer>` is not a re-request: GitLab records a removal and an addition, and a bot does not start on it. When a project hook or doc prescribes another way (the GraphQL `mergeRequestReviewerRereview` mutation), use that one.
+
+Wait with the bundled script, in the background, started after your own replies and resolves:
+
+```bash
+bash "${CLAUDE_SKILL_DIR}/scripts/wait-review.sh" "<group>/<project>" "$MR" 1500
+```
+
+It exits 0 when a reviewer finished, the pipeline failed or the MR was merged or closed, 1 when nothing moved in time, 2 when GitLab could not be read (no verdict, not "nothing new"). New comments: back to step 1, until the reviewer approves.
+
 ## Writing the reply
 
 Keep it to what changed and why. A reviewer wants the delta, not the investigation.
@@ -89,3 +112,5 @@ Resolve only the ones you actually closed out.
 | List inline comments + position | `glab api --paginate --output ndjson "$API/discussions"` → parse `.notes[].position.{new_path,new_line,old_line}` |
 | Reply to a thread | `glab api -X POST "$API/discussions/<id>/notes" -f "body=..."` |
 | Resolve a thread | `glab api -X PUT "$API/discussions/<id>?resolved=true"` |
+| Ask for a new review | `glab api -X POST "$API/notes" -f "body=/request_review @<reviewer>"` |
+| Wait for it | `scripts/wait-review.sh <group/project> <iid> [max seconds]` |
