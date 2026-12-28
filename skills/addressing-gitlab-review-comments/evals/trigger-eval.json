@@ -1,0 +1,15 @@
+[
+    { "query": "check la review de la MR", "should_trigger": true },
+    {
+        "query": "1321 merged, fix 595, le bot a mis 4 commentaires",
+        "should_trigger": true
+    },
+    { "query": "fix les retours du bot sur ma MR", "should_trigger": true },
+    { "query": "réponds à la review de Paul", "should_trigger": true },
+    {
+        "query": "review la MR de Paul, c'est mergeable ?",
+        "should_trigger": false
+    },
+    { "query": "ouvre la MR", "should_trigger": false },
+    { "query": "approve & merge les 3 MR", "should_trigger": false }
+]
