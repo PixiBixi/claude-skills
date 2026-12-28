@@ -68,5 +68,5 @@ glab mr create \
 ## 5. After
 
 1. `echo "<url>" | pbcopy`, then answer with the link and one line.
-2. New commits on an open MR: push, then rewrite the description to cover them (`glab mr update <iid> --description-file "$BODY"`).
+2. New commits on an open MR: add them on top and push, never fold or force-push without an explicit go (pushed history is shared), then rewrite the description to cover them (`glab mr update <iid> --description-file "$BODY"`).
 3. Offer the follow-up reminder in one line (`tickler`) when the change should move performance or cost.
