@@ -81,7 +81,7 @@ glab api "$API/reviewers" | jq -c '.[] | {user: .user.username, state}'   # expe
 
 `glab mr update --reviewer +<reviewer>` is not a re-request: GitLab records a removal and an addition, and a bot does not start on it. When a project hook or doc prescribes another way (the GraphQL `mergeRequestReviewerRereview` mutation), use that one.
 
-Wait with the bundled script, in the background, started after your own replies and resolves:
+Wait with the bundled script, in the background, started after your own replies and resolves. Give it its own call: chained after the posts, the user sees nothing and thinks nothing was posted.
 
 ```bash
 bash "${CLAUDE_SKILL_DIR}/scripts/wait-review.sh" "<group>/<project>" "$MR" 1500
