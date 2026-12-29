@@ -11,13 +11,11 @@ Five local scripts over `~/.claude/projects/**/*.jsonl` (main sessions and `suba
 ## Run
 
 ```bash
-SKILL_DIR="${CLAUDE_SKILL_DIR}/scripts"
-OUT=$(mktemp -d)          # or the session scratchpad
-python3 -I "$SKILL_DIR/usage.py" "$OUT/usage.json"            # totals, daily, models, projects, sessions, cache rebuilds, tools, skills, agents
-python3 -I "$SKILL_DIR/context_sources.py" "$OUT/usage2.json" # Bash command families by output size, full vs partial Read, sdk entrypoints, idle gaps
-python3 -I "$SKILL_DIR/cost_split.py"                         # cost by token type, cache-read tax above 200k / 300k context
-python3 -I "$SKILL_DIR/history.py" "$OUT/hist.json"            # weekly prompts, cost per prompt, slash commands, sessions, hour x weekday (default 90 days)
-python3 -I "$SKILL_DIR/latency.py"                            # seconds per trivial Bash command and per model reply, by day, version, model (default 10 days)
+python3 -I "${CLAUDE_SKILL_DIR}/scripts/usage.py" "<scratchpad>/usage.json"            # totals, daily, models, projects, sessions, cache rebuilds, tools, skills, agents
+python3 -I "${CLAUDE_SKILL_DIR}/scripts/context_sources.py" "<scratchpad>/usage2.json" # Bash command families by output size, full vs partial Read, sdk entrypoints, idle gaps
+python3 -I "${CLAUDE_SKILL_DIR}/scripts/cost_split.py"                         # cost by token type, cache-read tax above 200k / 300k context
+python3 -I "${CLAUDE_SKILL_DIR}/scripts/history.py" "<scratchpad>/hist.json"            # weekly prompts, cost per prompt, slash commands, sessions, hour x weekday (default 90 days)
+python3 -I "${CLAUDE_SKILL_DIR}/scripts/latency.py"                            # seconds per trivial Bash command and per model reply, by day, version, model (default 10 days)
 ```
 
 Window: `AUDIT_DAYS=90` in the environment (default 30, 90 for `history.py`, 10 for `latency.py`). Transcripts only go back `cleanupPeriodDays` (set to 120 in settings; Claude Code defaults to 30), while `~/.claude/history.jsonl` keeps every prompt: beyond the retention, only prompt-level metrics are real. Mark weeks whose transcripts were partly deleted as partial, never as low-cost.

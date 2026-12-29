@@ -8,7 +8,7 @@ description: >-
 
 **Load order:** this skill first, then `gcx:create-dashboard` when the work is a visual redesign or new panels (its snapshot loop), or `manage-dashboards` for plain get/push. This skill's rules win on conflict.
 
-Three tools ship in `scripts/`: `lint_dashboard.py` (schema baseline before saving), `grafana_metric_usage.py` (is a metric still read anywhere) and `grafana_datasource_usage.py` (is a datasource still read anywhere). The working directory is never this folder, so call them through `SKILL=${CLAUDE_SKILL_DIR}` as in the examples below. They route through `gcx api`, so gcx's own OAuth refresh applies; the target is picked as in § Which instance, the same chain as the sibling skill. **When the output is evidence for a Jira ticket, an MR or a postmortem rather than a dashboard:** on Grafana Cloud, `gcx dashboards snapshot` renders the existing panel to PNG; use the `charting-grafana-metrics` skill for a comparison no panel shows, or on a self-hosted Grafana without the Image Renderer plugin (where the snapshot errors out).
+Three tools ship in `scripts/`: `lint_dashboard.py` (schema baseline before saving), `grafana_metric_usage.py` (is a metric still read anywhere) and `grafana_datasource_usage.py` (is a datasource still read anywhere). The working directory is never this folder, so call them by their full path, as in the examples below. They route through `gcx api`, so gcx's own OAuth refresh applies; the target is picked as in § Which instance, the same chain as the sibling skill. **When the output is evidence for a Jira ticket, an MR or a postmortem rather than a dashboard:** on Grafana Cloud, `gcx dashboards snapshot` renders the existing panel to PNG; use the `charting-grafana-metrics` skill for a comparison no panel shows, or on a self-hosted Grafana without the Image Renderer plugin (where the snapshot errors out).
 
 ## Workflow: create or edit a dashboard
 1. § gcx setup and § Which instance, once per session.
@@ -77,8 +77,7 @@ A component folder holds the same five kinds of dashboard: `<Comp> / 0 Start her
 The rules above are the ones that get skipped, and it is always on the quick dashboard built in twenty minutes, not on the big investigation one. `scripts/lint_dashboard.py` decides them from the JSON, reads v1 dashboards and `dashboard.grafana.app/v2` manifests (`gcx dashboards get -o json`) alike, and descends into collapsed rows, which a flat `$.panels[*]` read misses:
 
 ```bash
-SKILL=${CLAUDE_SKILL_DIR}
-python3 $SKILL/scripts/lint_dashboard.py mydash.json          # or --folder "K8S" to sweep one folder
+python3 "${CLAUDE_SKILL_DIR}/scripts/lint_dashboard.py" mydash.json          # or --folder "K8S" to sweep one folder
 ```
 
 Errors exit 1, so it gates a commit; a `--uid` or folder dashboard it could not fetch exits 2, never a clean 0. The folder-layout rules are warnings only, so legacy folders still pass. Run `--help` for the flags. Two caveats: its language check is a heuristic that surfaces candidates, so read what it reports rather than trusting the count, and on a folder it aligns the datasource variable on the name carried by **more than half** of the dashboards that have one, because every rename breaks the `?var-<name>=` in existing bookmarks. Below that bar the naming check is skipped: a mere plurality is not a convention, pass `--expect-ds-var` to pick one.

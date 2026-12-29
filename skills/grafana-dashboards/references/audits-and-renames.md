@@ -1,13 +1,13 @@
 # Usage audits and variable renames
 
-Read before dropping a metric or a recording rule, deleting a datasource, or renaming a template variable. Set `SKILL=${CLAUDE_SKILL_DIR}` first.
+Read before dropping a metric or a recording rule, deleting a datasource, or renaming a template variable. `<skill dir>` below is the base directory of this skill, written literally.
 
 ## Is anything still reading this metric?
 Before dropping a metric at scrape time, or before deleting a recording rule, prove nothing reads it. `scripts/grafana_metric_usage.py` sweeps every dashboard and every Grafana-managed alert rule, reading all three query paths listed in `reading-dashboard-json.md` plus template variables and collapsed rows:
 
 ```bash
-python3 $SKILL/scripts/grafana_metric_usage.py -m kube_pod_tolerations -v     # -v lists each reference
-python3 $SKILL/scripts/grafana_metric_usage.py --regex -f drop-regexes.txt    # feed it the relabel regexes verbatim
+python3 "<skill dir>/scripts/grafana_metric_usage.py" -m kube_pod_tolerations -v     # -v lists each reference
+python3 "<skill dir>/scripts/grafana_metric_usage.py" --regex -f drop-regexes.txt    # feed it the relabel regexes verbatim
 ```
 
 Exits 1 as soon as one metric is still referenced, **2 when the scan is incomplete** (a dashboard, the library panels or the alert rules could not be read): 2 is never UNUSED, rerun or pass `--no-alerts` knowingly. Library panels are scanned, and an exact name read through `{__name__=~"..."}` counts as a hit. Dashboards are cached for 1h (`--refresh` to bypass): the search API carries no version, so a recent edit is only seen once the entry expires. Three traps it exists to avoid, all met for real:
@@ -20,9 +20,9 @@ Exits 1 as soon as one metric is still referenced, **2 when the scan is incomple
 Same question one level up, before deleting a datasource or leaving one behind in a migration. `scripts/grafana_datasource_usage.py` takes a uid **or** a name and shares the dashboard cache with the tool above:
 
 ```bash
-python3 $SKILL/scripts/grafana_datasource_usage.py -d wfWf8AG4k -v          # list the dashboards that read it
-python3 $SKILL/scripts/grafana_datasource_usage.py -d wfWf8AG4k -vv         # also list the selector-only ones
-python3 $SKILL/scripts/grafana_datasource_usage.py -d wfWf8AG4k --quiet     # exit 1 while something still reads it
+python3 "<skill dir>/scripts/grafana_datasource_usage.py" -d wfWf8AG4k -v          # list the dashboards that read it
+python3 "<skill dir>/scripts/grafana_datasource_usage.py" -d wfWf8AG4k -vv         # also list the selector-only ones
+python3 "<skill dir>/scripts/grafana_datasource_usage.py" -d wfWf8AG4k --quiet     # exit 1 while something still reads it
 ```
 
 Exit 2 means no verdict: an unknown `-d` (typo, wrong instance), an unreadable `/api/datasources`, or a dashboard that failed to fetch. Library panels are scanned, and a query panel with no datasource at all counts as reading the instance default.

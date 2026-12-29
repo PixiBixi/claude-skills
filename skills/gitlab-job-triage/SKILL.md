@@ -1,7 +1,8 @@
 ---
 name: gitlab-job-triage
 description: >-
-  Use when the user pastes a GitLab job or pipeline URL (.../-/jobs/{id}, .../-/pipelines/{id}), alone or with "pourquoi ça a fail ?", "le job est rouge", "c'est stuck", "no runner can pick it up", "lis le plan il est chelou", "check moi le plan" (Terraform/Terragrunt plan). Not for a rollout after a merge (post-merge-verify).
+  Use when the user pastes a GitLab job or pipeline URL (.../-/jobs/{id}, .../-/pipelines/{id}), alone or with "pourquoi ça a fail ?", "le job est rouge", "c'est stuck", "no runner can pick it up", "lis le plan il est chelou", "check moi le plan" (Terraform/Terragrunt plan). Runs in a fork that does not see the conversation: always pass the full job, pipeline or MR URL as args, plus the user's question. Not for a rollout after a merge (post-merge-verify).
+argument-hint: "<job, pipeline or MR URL> [question]"
 context: fork
 model: sonnet
 background: false
@@ -13,21 +14,22 @@ The answer is the first real error line with its cause, or for a plan the list o
 
 ## 1. Resolve the URL
 
+This skill runs in a fork: the conversation is not visible, the arguments are the only input. No job, pipeline or MR URL in them: run nothing and answer only `Missing argument: which job? Call again with its full URL`. The latest failed pipeline and the current branch are guesses, not a substitute.
+
 | URL shape | Project path | Id |
 |---|---|---|
 | `<host>/<path>/-/jobs/<id>` | everything before `/-/` | job id |
 | `<host>/<path>/-/pipelines/<id>` | same | pipeline id, list its jobs first |
 | `<host>/<path>/-/merge_requests/<iid>` | same | MR head pipeline: `glab ci get -R <path> --merge-request=<iid> --status=failed --with-job-details` |
 
-`glab api` wants the path `%2F`-encoded, `-R` wants it plain. Logs and JSON go to files, never through `echo` (zsh mangles `\n` inside JSON).
+`glab api` wants the path `%2F`-encoded, `-R` wants it plain. Logs and JSON go to files in the session scratchpad (written literally in each command), never through `echo` (zsh mangles `\n` inside JSON).
 
 ```bash
-S=$(mktemp -d)                      # or the session scratchpad
 P="group%2Fsubgroup%2Fproject"      # project path, %2F-encoded
 JOB=123456789
-glab api "projects/$P/jobs/$JOB" > "$S/job.json"
-jq -r '[.name, .stage, .status, .failure_reason, .ref, .pipeline.id, .commit.short_id, .web_url] | @tsv' "$S/job.json"
-glab api "projects/$P/jobs/$JOB/trace" > "$S/job.log"
+glab api "projects/$P/jobs/$JOB" > "<scratchpad>/job.json"
+jq -r '[.name, .stage, .status, .failure_reason, .ref, .pipeline.id, .commit.short_id, .web_url] | @tsv' "<scratchpad>/job.json"
+glab api "projects/$P/jobs/$JOB/trace" > "<scratchpad>/job.log"
 ```
 
 Pipeline URL: `glab api "projects/$P/pipelines/<id>/jobs?per_page=100&include_retried=false"`, then triage each `failed` job, earliest stage first (a later failure is often the consequence).
@@ -37,7 +39,7 @@ Pipeline URL: `glab api "projects/$P/pipelines/<id>/jobs?per_page=100&include_re
 `status` is `pending` or `failure_reason` is `stuck_or_timeout_failure`: nothing ran, so skip step 2 and look for a runner carrying every tag of the job.
 
 ```bash
-TAGS=$(jq -r '.tag_list | join(",")' "$S/job.json")
+TAGS=$(jq -r '.tag_list | join(",")' "<scratchpad>/job.json")
 glab api "projects/$P/runners?status=online&tag_list=$TAGS&per_page=100" | jq -r 'length, .[].description'
 ```
 
@@ -47,7 +49,7 @@ glab api "projects/$P/runners?status=online&tag_list=$TAGS&per_page=100" | jq -r
 ## 2. Find the first real error
 
 ```bash
-command rg -n -m 20 -i 'error|fatal|denied|forbidden|not found|timed out|no space|OOMKilled|exit code [1-9]' "$S/job.log"
+command rg -n -m 20 -i 'error|fatal|denied|forbidden|not found|timed out|no space|OOMKilled|exit code [1-9]' "<scratchpad>/job.log"
 ```
 
 | Pattern in the log | Usually means |
@@ -66,7 +68,7 @@ Quote the error line with its unit prefix (Terragrunt `run-all` prefixes every l
 ## 3. Read a plan critically (plan jobs)
 
 ```bash
-command rg -n 'Plan: [0-9]+ to add|No changes\.|must be replaced|will be destroyed|forces replacement' "$S/job.log"
+command rg -n 'Plan: [0-9]+ to add|No changes\.|must be replaced|will be destroyed|forces replacement' "<scratchpad>/job.log"
 ```
 
 Report per unit:

@@ -11,9 +11,7 @@ The site is a SPA: WebFetch on the homepage returns nothing useful. Go through t
 ## Fetch
 
 ```bash
-SKILL_DIR="${CLAUDE_SKILL_DIR}/scripts"
-OUT="<session scratchpad>/rss"
-"$SKILL_DIR/fetch.sh" "$OUT" 30     # days, default 30
+bash "${CLAUDE_SKILL_DIR}/scripts/fetch.sh" "<scratchpad>/rss" 30     # days, default 30
 ```
 
 `compact.tsv` columns: score, feed, date, title, url, summary (300 chars). Sorted by site score, unread only, deduplicated on title. Never Read it whole when it exceeds ~300 lines: filter with `rg`/`awk` on the feed or title first.
