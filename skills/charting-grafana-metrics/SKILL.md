@@ -75,13 +75,11 @@ Resolution order, identical across every Grafana skill: `--token`; `--gcx-contex
 ## Example (the canonical one: HAProxy 3.2 vs 2.7 node memory)
 
 ```bash
-VENV=${CLAUDE_SKILL_DIR}/.venv/bin/python
-SKILL=${CLAUDE_SKILL_DIR}
 export JIRA_API_TOKEN=$(zsh -l -c 'echo $JIRA_API_TOKEN')   # only if attaching
 export JIRA_EMAIL=you@example.com JIRA_BASE=https://example.atlassian.net
 DS_UID=abc123XYZ            # from `gcx datasources list`
 
-$VENV $SKILL/plot_grafana.py \
+"${CLAUDE_SKILL_DIR}/.venv/bin/python" "${CLAUDE_SKILL_DIR}/plot_grafana.py" \
   --datasource-uid $DS_UID \
   --expr '(1 - (node_memory_MemAvailable_bytes{instance=~"lb-edge-dc1-(1|4)"} / node_memory_MemTotal_bytes{instance=~"lb-edge-dc1-(1|4)"})) * 100' \
   --start now-6h --step 60 \
