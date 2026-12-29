@@ -77,13 +77,12 @@ Nodes come from requests, through the placement constraints. Before proposing an
 Run the simulator on a live snapshot. It groups nodes by class, capacity type, arch and taints, packs each group into its most common machine type, and prices with the GCE catalog (list price, no CUD: a rough order of magnitude):
 
 ```bash
-S=<scratchpad>
-kubectl --context <ctx> get nodes -o json > "$S/nodes.json"
-kubectl --context <ctx> get pods -A -o json > "$S/pods.json"
+kubectl --context <ctx> get nodes -o json > "<scratchpad>/nodes.json"
+kubectl --context <ctx> get pods -A -o json > "<scratchpad>/pods.json"
 SHAPES=c4d-highmem-2,c4d-highmem-8,c4d-standard-8   # candidates: same arch as the group, allowed by its compute class
-python3 "${CLAUDE_SKILL_DIR}/scripts/fetch_prices.py" "$S/nodes.json" --shapes "$SHAPES" > "$S/prices.json"   # GKE only, see its docstring for the format
-python3 "${CLAUDE_SKILL_DIR}/scripts/node_impact.py" --nodes "$S/nodes.json" --pods "$S/pods.json" \
-  --changes "$S/changes.json" --prices "$S/prices.json" --fill 0.75 --max-share 0.25 --zones auto --shapes "$SHAPES"
+python3 "${CLAUDE_SKILL_DIR}/scripts/fetch_prices.py" "<scratchpad>/nodes.json" --shapes "$SHAPES" > "<scratchpad>/prices.json"   # GKE only, see its docstring for the format
+python3 "${CLAUDE_SKILL_DIR}/scripts/node_impact.py" --nodes "<scratchpad>/nodes.json" --pods "<scratchpad>/pods.json" \
+  --changes "<scratchpad>/changes.json" --prices "<scratchpad>/prices.json" --fill 0.75 --max-share 0.25 --zones auto --shapes "$SHAPES"
 ```
 
 **Machine types.** `--shapes` repacks each group after all changes into other machine types of the same arch. Pick candidates from the workload profile: memory-bound pods want a high GiB/vCPU ratio, a pod bigger than half a node wastes the rest. A cheaper shape only counts if the compute class (or node pool) can provision it: changing its priorities is a separate, platform-wide change. Moving to arm64 needs every image of the group to be multi-arch.
